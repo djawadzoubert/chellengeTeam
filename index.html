@@ -132,8 +132,8 @@
         status('loginStatus',`Welcome ${joined.name}!`);
       }catch(err){status('loginStatus',err.message,true);}finally{$('loginButton').disabled=false;}
     }
-    function renderChoices(){const root=$('choices');root.replaceChildren();chosen=null;playable=false;$('submitGuess').disabled=true;
-      state.people.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=p.name;b.disabled=true;b.onclick=()=>{if(!playable)return;chosen=p.id;for(const c of root.children)c.classList.toggle('selected',c===b);$('submitGuess').disabled=false;};root.append(b);});
+    function renderChoices(people=[]){const root=$('choices');root.replaceChildren();chosen=null;playable=false;$('submitGuess').disabled=true;
+      people.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=p.name;b.disabled=true;b.onclick=()=>{if(!playable)return;chosen=p.id;for(const c of root.children)c.classList.toggle('selected',c===b);$('submitGuess').disabled=false;};root.append(b);});
     }
     async function openCase(day){
       if(day<1||day>24||day>state.today||(state.today>24&&!calculateCompleted().has(day)))return;
@@ -148,7 +148,9 @@
           const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=result.audio_url;area.append(audio);
         }
         if(result.completed){$('choices').replaceChildren();$('submitGuess').classList.add('hidden');$('reveal').classList.remove('hidden');$('revealOwner').textContent=result.owner+'! 🎤';$('revealMessage').textContent=`Your guess: ${result.guess} · ${result.points} points`; $('revealSong').textContent=`${result.song_title} — ${result.artist}`;return;}
-        playable=true;for(const b of $('choices').children)b.disabled=false;
+        if(activeDay!==day)return;
+        if(!Array.isArray(result.choices)||!result.choices.length)throw new Error('Answer choices unavailable. Please refresh.');
+        renderChoices(result.choices);playable=true;for(const b of $('choices').children)b.disabled=false;
       }catch(err){status('gameStatus',err.message,true);$('musicPlayer').textContent='Could not load the mystery audio.';}
     }
     async function submitGuess(){
